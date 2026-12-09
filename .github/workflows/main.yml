@@ -1,0 +1,32 @@
+name: Build APK Catur
+on:
+  push:
+    paths: [".github/workflows/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.50.x"
+      - name: Build APK
+        run: |
+          curl -fL -o proyek.zip https://github.com/user-attachments/files/36075168/chess-project.zip
+          unzip -q proyek.zip -d src
+          cd src
+          flutter pub get
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk "$GITHUB_WORKSPACE/chess-project.apk"
+      - name: Terbitkan rilis
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "v1.0.${{ github.run_number }}" chess-project.apk --title "Chess-project" --notes "APK"
